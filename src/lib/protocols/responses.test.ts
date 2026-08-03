@@ -1,6 +1,6 @@
 // src/lib/protocols/responses.test.ts
 import { describe, it, expect } from 'vitest';
-import { responsesAdapter } from './responses';
+import { responsesAdapter, validateResponsesConfig } from './responses';
 
 const cfg = {
   baseUrl: 'https://api.openai.com',
@@ -122,5 +122,25 @@ describe('responses parseStreamEvent', () => {
 describe('responses extractError', () => {
   it('提取 error.message', () => {
     expect(responsesAdapter.extractError({ error: { message: 'bad' } })).toBe('bad');
+  });
+});
+
+describe('validateResponsesConfig', () => {
+  const base = { baseUrl: 'https://api.deepseek.com', apiKey: 'k', model: 'm', stream: false };
+
+  it('input 与 instructions 都缺失时返回错误', () => {
+    expect(validateResponsesConfig({ ...base })).toContain('Input');
+  });
+
+  it('仅提供 instructions 时通过', () => {
+    expect(validateResponsesConfig({ ...base, instructions: '你是助手' })).toBeNull();
+  });
+
+  it('仅提供 input 字符串时通过', () => {
+    expect(validateResponsesConfig({ ...base, input: '你好' })).toBeNull();
+  });
+
+  it('input 为数组时通过', () => {
+    expect(validateResponsesConfig({ ...base, input: [{ type: 'message' }] })).toBeNull();
   });
 });

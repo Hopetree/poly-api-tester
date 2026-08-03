@@ -8,6 +8,7 @@ import RawInspector from '@/components/RawInspector';
 import CompatibilityReport from '@/components/CompatibilityReport';
 import { loadPresets, addPreset, deletePreset, type Preset } from '@/lib/presets';
 import { getAdapter } from '@/lib/protocols';
+import { validateResponsesConfig } from '@/lib/protocols/responses';
 import { executeRequest } from '@/lib/request';
 import type {
   BuildResult,
@@ -34,6 +35,9 @@ export default function App() {
     stream: true,
     system: '你是一个严谨的代码助手。',
     prompt: '写一段 Python 快速排序代码，并附带推理过程。',
+    // Responses API 专用字段，默认值与 system/prompt 对齐，避免直接发送空 payload
+    instructions: '你是一个严谨的代码助手。',
+    input: '写一段 Python 快速排序代码，并附带推理过程。',
     temperature: 0.7,
     reasoningEffort: 'medium',
     thinking: true,
@@ -101,6 +105,23 @@ export default function App() {
 
   async function handleSend() {
     if (!config.baseUrl.trim() || isStreaming) return;
+    // 客户端前置校验：Responses API 要求 input 与 instructions 至少其一
+    if (protocol === 'responses') {
+      const validationError = validateResponsesConfig(cfg);
+      if (validationError) {
+        setResult({
+          status: 0,
+          statusText: 'Validation Error',
+          headers: {},
+          rawBody: '',
+          outputText: '',
+          thinking: [],
+          errorMessage: validationError,
+          total: 0,
+        });
+        return;
+      }
+    }
     const buildResult = adapter.buildRequest(cfg);
     setBuild(buildResult);
     setResult(null);

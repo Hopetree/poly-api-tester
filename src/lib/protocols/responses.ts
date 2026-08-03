@@ -3,6 +3,21 @@ import type { BuildResult, ProtocolAdapter, ProtocolConfig, StreamEvent } from '
 
 const ENDPOINT = '/v1/responses';
 
+/**
+ * 校验 Responses API 请求体必需字段：input 与 instructions 至少提供其一。
+ * 返回错误信息或 null（通过）。
+ */
+export function validateResponsesConfig(cfg: ProtocolConfig): string | null {
+  const hasInstructions = Boolean(cfg.instructions?.trim());
+  const hasInput = Array.isArray(cfg.input)
+    ? cfg.input.length > 0
+    : typeof cfg.input === 'string' && cfg.input.trim().length > 0;
+  if (!hasInstructions && !hasInput) {
+    return 'Responses API 需要至少提供 Input 或 Instructions 之一';
+  }
+  return null;
+}
+
 export const responsesAdapter: ProtocolAdapter = {
   id: 'responses',
   label: 'Responses API',

@@ -189,3 +189,12 @@ UI 不做重测试；协议解析逻辑是正确性核心，重点覆盖。
 **本版本包含**：三种协议构建与解析、流式/非流式、思维链面板、原始报文 Inspector、兼容性报告、预设管理、TTFT/耗时指标。
 
 **本版本不包含**（YAGNI）：历史记录持久化、批量/压测、请求导出 curl、多语言 i18n、Firefox 发布打磨。若后续需要可单独规划。
+
+---
+
+## 11. 实现状态（2026-08-03 完成）
+
+- **入口结构差异**：WXT 模板将入口放在 `src/entrypoints/`（而非设计中的根目录 `entrypoints/`），因此在 `wxt.config.ts` 显式设置 `srcDir: 'src'`。
+- **工具编辑 UI 补充**：Chat Completions 与 Responses API 均新增 Tools (Function Calling) JSON 编辑区（Chat 映射为 `tools[].function`，Responses 映射为 `{type:'function',...}`），弥补 PRD 中「工具调用选项」的 UI 落地。
+- **验证结果**：42 个单测通过（SSE 解析、三协议构建/解析/流式事件、请求执行、预设存储）；`type-check`、`lint`、`format:check`、`build` 全部通过。未在真实浏览器中加载联调（需用户手动加载 unpacked 并使用真实 API Key）。
+- **git 提交**：初始脚手架提交 + husky 初始化提交。

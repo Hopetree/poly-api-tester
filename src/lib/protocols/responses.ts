@@ -1,0 +1,102 @@
+// src/lib/protocols/responses.ts
+import type { BuildResult, ProtocolAdapter, ProtocolConfig, StreamEvent } from '../types';
+
+const ENDPOINT = '/v1/responses';
+
+export const responsesAdapter: ProtocolAdapter = {
+  id: 'responses',
+  label: 'Responses API',
+  endpoint: ENDPOINT,
+
+  buildRequest(cfg: ProtocolConfig): BuildResult {
+    const base = cfg.baseUrl.replace(/\/+$/, '');
+    const body: Record<string, unknown> = {
+      model: cfg.model,
+      stream: cfg.stream,
+    };
+    if (cfg.instructions) body.instructions = cfg.instructions;
+    if (cfg.input !== undefined && cfg.input !== '') body.input = cfg.input;
+    if (cfg.reasoningEffort && cfg.reasoningEffort !== 'none') {
+      body.reasoning = { effort: cfg.reasoningEffort };
+    }
+    const tools: unknown[] = [];
+    if (cfg.webSearch) tools.push({ type: 'web_search_preview' });
+    if (cfg.tools?.length) {
+      tools.push(
+        ...cfg.tools.map((t) => ({
+          type: 'function',
+          name: t.name,
+          description: t.description,
+          parameters: t.parameters,
+        })),
+      );
+    }
+    if (tools.length) body.tools = tools;
+    return {
+      url: `${base}${ENDPOINT}`,
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${cfg.apiKey}`,
+      },
+      body,
+    };
+  },
+
+  parseNonStreaming(body: unknown) {
+    const b = body as {
+      output?: Array<Record<string, unknown>>;
+      usage?: Record<string, unknown>;
+    };
+    const outputText: string[] = [];
+    const thinking: string[] = [];
+    const toolCalls: unknown[] = [];
+    for (const item of b.output ?? []) {
+      if (item.type === 'reasoning' && Array.isArray(item.summary)) {
+        for (const s of item.summary as Array<{ text?: string }>) {
+          if (typeof s.text === 'string') thinking.push(s.text);
+        }
+      } else if (item.type === 'message' && Array.isArray(item.content)) {
+        for (const c of item.content as Array<{ type?: string; text?: string }>) {
+          if (c.type === 'output_text' && typeof c.text === 'string') outputText.push(c.text);
+        }
+      } else if (item.type === 'function_call') {
+        toolCalls.push(item);
+      }
+    }
+    return { outputText: outputText.join(''), thinking, usage: b.usage, toolCalls };
+  },
+
+  parseStreamEvent(raw: unknown): StreamEvent[] {
+    const ev = raw as {
+      type?: string;
+      delta?: string;
+      item?: Record<string, unknown>;
+      response?: { error?: { message?: string } };
+    };
+    switch (ev.type) {
+      case 'response.reasoning_text.delta':
+        return ev.delta ? [{ type: 'reasoning_delta', delta: ev.delta }] : [];
+      case 'response.output_text.delta':
+        return ev.delta ? [{ type: 'output_delta', delta: ev.delta }] : [];
+      case 'response.function_call_arguments.delta':
+        return ev.delta ? [{ type: 'tool_call_delta', delta: ev.delta }] : [];
+      case 'response.output_item.added':
+        return [{ type: 'tool_call_start', payload: ev.item }];
+      case 'response.completed':
+        return [{ type: 'done' }];
+      case 'response.failed':
+        return [{ type: 'error', delta: ev.response?.error?.message ?? 'response failed' }];
+      default:
+        return [];
+    }
+  },
+
+  extractError(body: unknown): string | null {
+    if (body && typeof body === 'object' && 'error' in body) {
+      const err = (body as { error: { message?: string } }).error;
+      return err?.message ?? JSON.stringify(err) ?? null;
+    }
+    return null;
+  },
+};

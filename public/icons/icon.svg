@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none">
+  <!-- 背景圆角矩形 -->
+  <rect x="8" y="8" width="112" height="112" rx="26" fill="#4F46E5"/>
+  <!-- 闪电图标：代表快速 API 测试 / TTFT 延迟测量 -->
+  <path d="M74 20 L42 70 L62 70 L54 108 L88 56 L66 56 Z" fill="white"/>
+  <!-- 底部分隔条：呼应协议测试三条通道 -->
+  <rect x="30" y="100" width="68" height="6" rx="3" fill="white" opacity="0.45"/>
+</svg>

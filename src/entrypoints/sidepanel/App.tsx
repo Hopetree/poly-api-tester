@@ -1,0 +1,174 @@
+// src/entrypoints/sidepanel/App.tsx
+import { useEffect, useMemo, useState } from 'react';
+import ConfigPanel, { type Config } from '@/components/ConfigPanel';
+import ProtocolSelector from '@/components/ProtocolSelector';
+import PromptForm from '@/components/PromptForm';
+import ResultViewer from '@/components/ResultViewer';
+import RawInspector from '@/components/RawInspector';
+import CompatibilityReport from '@/components/CompatibilityReport';
+import { loadPresets, addPreset, deletePreset, type Preset } from '@/lib/presets';
+import { getAdapter } from '@/lib/protocols';
+import { executeRequest } from '@/lib/request';
+import type {
+  BuildResult,
+  NormalizedResponse,
+  ProtocolConfig,
+  ProtocolId,
+  StreamEvent,
+} from '@/lib/types';
+
+export default function App() {
+  const [presets, setPresets] = useState<Preset[]>([]);
+  const [config, setConfig] = useState<Config>({
+    presetId: 'default_deepseek',
+    name: 'DeepSeek Official',
+    baseUrl: 'https://api.deepseek.com',
+    apiKey: '',
+    model: 'deepseek-v4-flash',
+  });
+  const [protocol, setProtocol] = useState<ProtocolId>('chat');
+  const [cfg, setCfg] = useState<ProtocolConfig>({
+    baseUrl: '',
+    apiKey: '',
+    model: '',
+    stream: true,
+    system: '你是一个严谨的代码助手。',
+    prompt: '写一段 Python 快速排序代码，并附带推理过程。',
+    temperature: 0.7,
+    reasoningEffort: 'medium',
+    thinking: true,
+  });
+  const [result, setResult] = useState<NormalizedResponse | null>(null);
+  const [build, setBuild] = useState<BuildResult | null>(null);
+  const [events, setEvents] = useState<StreamEvent[]>([]);
+  const [isStreaming, setIsStreaming] = useState(false);
+  const [maskKey, setMaskKey] = useState(true);
+  const adapter = useMemo(() => getAdapter(protocol)!, [protocol]);
+
+  useEffect(() => {
+    loadPresets().then((p) => {
+      setPresets(p);
+      const first = p[0];
+      if (first) {
+        setConfig({
+          presetId: first.id,
+          name: first.name,
+          baseUrl: first.baseUrl,
+          apiKey: first.apiKey,
+          model: first.model,
+        });
+      }
+    });
+  }, []);
+
+  // 配置 → ProtocolConfig 同步
+  useEffect(() => {
+    setCfg((c) => ({
+      ...c,
+      baseUrl: config.baseUrl,
+      apiKey: config.apiKey,
+      model: config.model,
+    }));
+  }, [config]);
+
+  function handlePresetSelect(id: string) {
+    const p = presets.find((x) => x.id === id);
+    if (p) {
+      setConfig({
+        presetId: p.id,
+        name: p.name,
+        baseUrl: p.baseUrl,
+        apiKey: p.apiKey,
+        model: p.model,
+      });
+    }
+  }
+
+  async function handleSavePreset() {
+    const next = await addPreset({
+      name: config.name || config.baseUrl,
+      baseUrl: config.baseUrl,
+      apiKey: config.apiKey,
+      model: config.model,
+    });
+    setPresets(next);
+  }
+
+  async function handleDeletePreset(id: string) {
+    const next = await deletePreset(id);
+    setPresets(next);
+  }
+
+  async function handleSend() {
+    if (!config.baseUrl.trim() || isStreaming) return;
+    const buildResult = adapter.buildRequest(cfg);
+    setBuild(buildResult);
+    setResult(null);
+    setEvents([]);
+    setIsStreaming(true);
+    try {
+      const res = await executeRequest(buildResult, adapter, cfg.stream, (ev) => {
+        setEvents((prev) => [...prev, ev]);
+      });
+      setResult(res);
+    } catch (err) {
+      setResult({
+        status: 0,
+        statusText: 'Network Error',
+        headers: {},
+        rawBody: '',
+        outputText: '',
+        thinking: [],
+        errorMessage:
+          err instanceof Error ? `${err.message}（请检查 CORS / 网络 / 地址）` : String(err),
+        total: 0,
+      });
+    } finally {
+      setIsStreaming(false);
+    }
+  }
+
+  return (
+    <div className="flex min-h-screen flex-col gap-3 bg-gray-50 p-3 text-gray-900">
+      <header className="flex items-center justify-between">
+        <h1 className="text-base font-bold">🚀 LLM API Multi-Protocol Tester</h1>
+        <label className="flex items-center gap-1 text-[10px] text-gray-500">
+          <input type="checkbox" checked={maskKey} onChange={(e) => setMaskKey(e.target.checked)} />
+          打码 Key
+        </label>
+      </header>
+
+      <ConfigPanel
+        config={config}
+        presets={presets}
+        onConfigChange={setConfig}
+        onPresetSelect={handlePresetSelect}
+        onSavePreset={handleSavePreset}
+        onDeletePreset={handleDeletePreset}
+      />
+
+      <ProtocolSelector
+        value={protocol}
+        onChange={(id) => {
+          setProtocol(id);
+          setResult(null);
+          setEvents([]);
+        }}
+      />
+
+      <PromptForm
+        protocol={protocol}
+        cfg={cfg}
+        onChange={setCfg}
+        streaming={isStreaming}
+        onSend={handleSend}
+      />
+
+      <ResultViewer result={result} streamingEvents={events} isStreaming={isStreaming} />
+
+      <CompatibilityReport result={result} streamRequested={cfg.stream} />
+
+      <RawInspector build={build} result={result} maskKey={maskKey} />
+    </div>
+  );
+}

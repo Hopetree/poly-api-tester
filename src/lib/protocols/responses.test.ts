@@ -103,6 +103,12 @@ describe('responses parseStreamEvent', () => {
         item: { type: 'function_call', name: 'x' },
       }),
     ).toEqual([{ type: 'tool_call_start', payload: { type: 'function_call', name: 'x' } }]);
+    expect(
+      responsesAdapter.parseStreamEvent({
+        type: 'response.output_item.added',
+        item: { type: 'message', content: [] },
+      }),
+    ).toEqual([]); // message item 不应产生 tool_call_start
     expect(responsesAdapter.parseStreamEvent({ type: 'response.completed' })).toEqual([
       { type: 'done' },
     ]);

@@ -97,7 +97,10 @@ export const responsesAdapter: ProtocolAdapter = {
       case 'response.function_call_arguments.delta':
         return ev.delta ? [{ type: 'tool_call_delta', delta: ev.delta }] : [];
       case 'response.output_item.added':
-        return [{ type: 'tool_call_start', payload: ev.item }];
+        // 仅 function_call item 才视为工具调用开始；reasoning / message 等 item 也会触发该事件
+        return ev.item?.type === 'function_call'
+          ? [{ type: 'tool_call_start', payload: ev.item }]
+          : [];
       case 'response.completed':
         return [{ type: 'done' }];
       case 'response.failed':

@@ -96,6 +96,28 @@ describe('executeRequest 流式', () => {
     expect(r.events?.at(-1)?.type).toBe('done');
     expect(r.rawBody).toContain('[DONE]');
   });
+
+  it('流式下累积工具调用，兼容性报告可检测到', async () => {
+    const chunks = [
+      'data: ' +
+        JSON.stringify({
+          choices: [
+            {
+              delta: {
+                tool_calls: [{ id: 'call_1', function: { name: 'get_weather', arguments: '{}' } }],
+              },
+              finish_reason: null,
+            },
+          ],
+        }) +
+        '\n\n',
+      'data: [DONE]\n\n',
+    ];
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(mockFetchResponse({ streamChunks: chunks })));
+    const r = await executeRequest(build, adapter, true);
+    expect(r.toolCalls?.length).toBeGreaterThan(0);
+    expect(r.events?.some((e) => e.type === 'tool_call_delta')).toBe(true);
+  });
 });
 
 afterEach(() => {

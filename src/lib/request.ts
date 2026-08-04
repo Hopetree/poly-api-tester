@@ -69,6 +69,7 @@ export async function executeRequest(
   // 流式成功
   const outputText: string[] = [];
   const thinking: string[] = [];
+  const toolCalls: unknown[] = [];
   const dataLines: string[] = [];
   const eventList: StreamEvent[] = [];
   for await (const data of iterSSEStream(resp.body)) {
@@ -85,6 +86,11 @@ export async function executeRequest(
       if (ev.type === 'output_delta' && ev.delta) outputText.push(ev.delta);
       if (ev.type === 'reasoning_delta' && ev.delta) thinking.push(ev.delta);
       if (ev.type === 'error' && ev.delta) errorMessage = ev.delta;
+      // 流式下同样累积工具调用（各协议 tool_call_start / tool_call_delta），
+      // 否则兼容性报告在流式请求时永远检测不到工具调用
+      if (ev.type === 'tool_call_start' || ev.type === 'tool_call_delta') {
+        toolCalls.push(ev.payload ?? ev.delta);
+      }
       eventList.push(ev);
       onEvent?.(ev);
     }
@@ -99,6 +105,7 @@ export async function executeRequest(
     rawBody,
     outputText: outputText.join(''),
     thinking,
+    toolCalls: toolCalls.length ? toolCalls : undefined,
     errorMessage,
     events: eventList,
     total: performance.now() - start,

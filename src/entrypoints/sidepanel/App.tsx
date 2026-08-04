@@ -5,12 +5,13 @@ import ProtocolSelector from '@/components/ProtocolSelector';
 import PromptForm from '@/components/PromptForm';
 import ResultViewer from '@/components/ResultViewer';
 import RawInspector from '@/components/RawInspector';
-import CompatibilityReport from '@/components/CompatibilityReport';
+import DiagnosisPanel from '@/components/DiagnosisPanel';
 import { loadPresets, addPreset, updatePreset, deletePreset, type Preset } from '@/lib/presets';
 import { getAdapter } from '@/lib/protocols';
 import { validateResponsesConfig } from '@/lib/protocols/responses';
 import { executeRequest } from '@/lib/request';
 import { buildCurlCommand } from '@/lib/curl';
+import { runDiagnosis } from '@/lib/diagnosis';
 import type {
   BuildResult,
   NormalizedResponse,
@@ -275,7 +276,7 @@ export default function App() {
 
       <ResultViewer result={result} streamingEvents={events} isStreaming={isStreaming} />
 
-      <CompatibilityReport result={result} streamRequested={cfg.stream} />
+      <DiagnosisPanel onRun={() => runDiagnosis(adapter, cfg)} />
 
       <RawInspector build={build} result={result} maskKey={maskKey} />
     </div>

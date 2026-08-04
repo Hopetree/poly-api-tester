@@ -80,6 +80,20 @@ describe('responses parseNonStreaming', () => {
     const r = responsesAdapter.parseNonStreaming(body);
     expect(r.toolCalls).toHaveLength(1);
   });
+
+  it('解析 reasoning.content[].reasoning_text（DeepSeek 风格）', () => {
+    const body = {
+      output: [
+        {
+          type: 'reasoning',
+          summary: [],
+          content: [{ type: 'reasoning_text', text: 'think inside content' }],
+        },
+      ],
+    };
+    const r = responsesAdapter.parseNonStreaming(body);
+    expect(r.thinking).toEqual(['think inside content']);
+  });
 });
 
 describe('responses parseStreamEvent', () => {

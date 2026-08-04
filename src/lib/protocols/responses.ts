@@ -67,9 +67,17 @@ export const responsesAdapter: ProtocolAdapter = {
     const thinking: string[] = [];
     const toolCalls: unknown[] = [];
     for (const item of b.output ?? []) {
-      if (item.type === 'reasoning' && Array.isArray(item.summary)) {
-        for (const s of item.summary as Array<{ text?: string }>) {
-          if (typeof s.text === 'string') thinking.push(s.text);
+      if (item.type === 'reasoning') {
+        // DeepSeek 等实现把推理放在 content[].reasoning_text（summary 为空），两者都读
+        if (Array.isArray(item.summary)) {
+          for (const s of item.summary as Array<{ text?: string }>) {
+            if (typeof s.text === 'string') thinking.push(s.text);
+          }
+        }
+        if (Array.isArray(item.content)) {
+          for (const c of item.content as Array<{ type?: string; text?: string }>) {
+            if (c.type === 'reasoning_text' && typeof c.text === 'string') thinking.push(c.text);
+          }
         }
       } else if (item.type === 'message' && Array.isArray(item.content)) {
         for (const c of item.content as Array<{ type?: string; text?: string }>) {

@@ -42,6 +42,7 @@ export default function App() {
     temperature: 0.7,
     reasoningEffort: 'medium',
     thinking: true,
+    anthropicVersion: '2023-06-01',
   });
   const [result, setResult] = useState<NormalizedResponse | null>(null);
   const [build, setBuild] = useState<BuildResult | null>(null);

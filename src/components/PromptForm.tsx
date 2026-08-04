@@ -187,6 +187,18 @@ export default function PromptForm({
               placeholder="写一段 Python 快速排序代码，并附带推理过程。"
             />
           </label>
+          <div className="flex items-center gap-4">
+            <label className="text-xs text-gray-500">
+              anthropic-version
+              <input
+                className={`${inputCls} w-36 font-mono`}
+                value={cfg.anthropicVersion ?? '2023-06-01'}
+                onChange={(e) => set('anthropicVersion', e.target.value)}
+                placeholder="2023-06-01"
+                title="Anthropic Messages API 版本协商头，默认稳定版本 2023-06-01"
+              />
+            </label>
+          </div>
         </>
       )}
 

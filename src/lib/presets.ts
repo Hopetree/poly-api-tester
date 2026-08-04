@@ -35,7 +35,11 @@ export const DEFAULT_PRESETS: Preset[] = [
 
 export async function loadPresets(): Promise<Preset[]> {
   const saved = await storageGet<Preset[]>(STORAGE_KEY);
-  return saved && saved.length ? saved : DEFAULT_PRESETS;
+  if (!saved || !saved.length) return DEFAULT_PRESETS;
+  // 内置预设以代码当前值为准（id 以 default_ 开头）；仅持久化保留用户自定义预设，
+  // 避免旧版本的内置预设（如 Local vLLM / Claude）从存储里“复活”。
+  const custom = saved.filter((p) => !p.id.startsWith('default_'));
+  return [...DEFAULT_PRESETS, ...custom];
 }
 
 export async function savePresets(presets: Preset[]): Promise<void> {

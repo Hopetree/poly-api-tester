@@ -41,6 +41,22 @@ describe('presets', () => {
     expect(presets.length).toBe(DEFAULT_PRESETS.length);
   });
 
+  it('存储中的旧内置预设不复活，自定义预设保留', async () => {
+    mockStorage({
+      presets: [
+        { id: 'default_vllm', name: 'Local vLLM', baseUrl: 'http://x', apiKey: '', model: 'm' },
+        { id: 'default_claude', name: 'Claude Official', baseUrl: 'https://x', apiKey: '', model: 'm' },
+        { id: 'preset_1', name: 'My Preset', baseUrl: 'http://y', apiKey: 'k', model: 'm' },
+      ],
+    });
+    const presets = await loadPresets();
+    expect(presets.map((p) => p.id)).toEqual([
+      ...DEFAULT_PRESETS.map((p) => p.id),
+      'preset_1',
+    ]);
+    expect(presets.some((p) => p.id === 'default_vllm')).toBe(false);
+  });
+
   it('addPreset 持久化并返回新列表', async () => {
     const list = await addPreset({ name: 'My', baseUrl: 'http://x', apiKey: 'k', model: 'm' });
     expect(list.at(-1)?.name).toBe('My');
@@ -58,9 +74,10 @@ describe('presets', () => {
 });
 
 describe('storage 保存/读取', () => {
-  it('savePresets 后 loadPresets 一致', async () => {
+  it('savePresets 后 loadPresets 保留自定义预设', async () => {
     await savePresets([{ id: 'a', name: 'A', baseUrl: 'u', apiKey: '', model: 'm' }]);
     const loaded = await loadPresets();
-    expect(loaded[0].name).toBe('A');
+    expect(loaded.find((p) => p.id === 'a')?.name).toBe('A');
+    expect(loaded.length).toBe(DEFAULT_PRESETS.length + 1);
   });
 });

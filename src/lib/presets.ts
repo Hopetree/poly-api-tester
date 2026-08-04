@@ -25,20 +25,6 @@ export const DEFAULT_PRESETS: Preset[] = [
     model: 'deepseek-v4-flash',
   },
   {
-    id: 'default_vllm',
-    name: 'Local vLLM',
-    baseUrl: 'http://localhost:8000',
-    apiKey: '',
-    model: 'Qwen/Qwen2.5-7B-Instruct',
-  },
-  {
-    id: 'default_claude',
-    name: 'Claude Official',
-    baseUrl: 'https://api.anthropic.com',
-    apiKey: '',
-    model: 'claude-sonnet-5',
-  },
-  {
     id: 'default_deepseek_anthropic',
     name: 'DeepSeek Anthropic',
     baseUrl: 'https://api.deepseek.com/anthropic',

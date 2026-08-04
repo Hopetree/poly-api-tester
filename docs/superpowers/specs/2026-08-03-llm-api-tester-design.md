@@ -168,8 +168,7 @@ RawInspector 细节：
 | 预设 | Base URL | 默认 Model |
 |---|---|---|
 | DeepSeek Official | `https://api.deepseek.com` | `deepseek-v4-flash` |
-| Local vLLM | `http://localhost:8000` | `Qwen/Qwen2.5-7B-Instruct` |
-| Claude Official | `https://api.anthropic.com` | `claude-sonnet-5` |
+| DeepSeek Anthropic | `https://api.deepseek.com/anthropic` | `deepseek-v4-flash` |
 
 预设与 API Key 存入 `chrome.storage.local`，支持用户增删改与快速切换。
 

@@ -29,11 +29,11 @@ function mockStorage(initial: Record<string, unknown>) {
 beforeEach(() => mockStorage({}));
 
 describe('presets', () => {
-  it('内置预设包含三个默认服务', () => {
+  it('内置预设包含两个 DeepSeek 服务', () => {
     const names = DEFAULT_PRESETS.map((p) => p.name);
-    expect(names).toContain('DeepSeek Official');
-    expect(names).toContain('Local vLLM');
-    expect(names).toContain('Claude Official');
+    expect(names).toEqual(['DeepSeek Official', 'DeepSeek Anthropic']);
+    const anthropic = DEFAULT_PRESETS.find((p) => p.name === 'DeepSeek Anthropic');
+    expect(anthropic?.baseUrl).toBe('https://api.deepseek.com/anthropic');
   });
 
   it('loadPresets 无数据时返回内置预设', async () => {

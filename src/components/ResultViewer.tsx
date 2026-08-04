@@ -25,6 +25,7 @@ function StatusChip({ status }: { status: number }) {
 
 export default function ResultViewer({ result, streamingEvents, isStreaming }: Props) {
   const [showThinking, setShowThinking] = useState(true);
+  const [showOutput, setShowOutput] = useState(true);
 
   if (!result && !isStreaming) {
     return (
@@ -74,12 +75,19 @@ export default function ResultViewer({ result, streamingEvents, isStreaming }: P
       )}
 
       <div className="rounded-lg border border-gray-200 bg-white">
-        <div className="flex items-center gap-1 border-b border-gray-100 px-3 py-2 text-xs font-semibold text-gray-700">
+        <button
+          type="button"
+          className="flex w-full items-center gap-1 border-b border-gray-100 px-3 py-2 text-xs font-semibold text-gray-700"
+          onClick={() => setShowOutput((v) => !v)}
+        >
+          {showOutput ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
           💬 最终输出 (Output Text)
-        </div>
-        <div className="whitespace-pre-wrap px-3 py-2 font-mono text-sm leading-relaxed text-gray-800">
-          {output || (isStreaming ? '…' : (result?.errorMessage ?? '（空）'))}
-        </div>
+        </button>
+        {showOutput && (
+          <div className="whitespace-pre-wrap px-3 py-2 font-mono text-sm leading-relaxed text-gray-800">
+            {output || (isStreaming ? '…' : (result?.errorMessage ?? '（空）'))}
+          </div>
+        )}
       </div>
 
       {isStreaming && <StreamOutput events={streamingEvents} />}

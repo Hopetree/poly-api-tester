@@ -38,6 +38,13 @@ export const DEFAULT_PRESETS: Preset[] = [
     apiKey: '',
     model: 'claude-sonnet-5',
   },
+  {
+    id: 'default_deepseek_anthropic',
+    name: 'DeepSeek Anthropic',
+    baseUrl: 'https://api.deepseek.com/anthropic',
+    apiKey: '',
+    model: 'deepseek-v4-flash',
+  },
 ];
 
 export async function loadPresets(): Promise<Preset[]> {

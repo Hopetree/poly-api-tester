@@ -1,6 +1,6 @@
 {
   "name": "poly-api-tester",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "验证 Chat Completions / Responses / Messages 三种 LLM API 的兼容性",
   "type": "module",
   "scripts": {

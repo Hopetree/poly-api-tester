@@ -101,6 +101,29 @@ export default function App() {
     setConfig({ presetId: '', name: '', baseUrl: '', apiKey: '', model: '' });
   }
 
+  async function handleDuplicatePreset() {
+    if (!config.presetId) return;
+    // 复制当前配置为一条新预设（含当前未保存的修改），并选中副本供编辑
+    const baseName = config.name || config.baseUrl || 'Untitled';
+    const next = await addPreset({
+      name: `${baseName} 副本`,
+      baseUrl: config.baseUrl,
+      apiKey: config.apiKey,
+      model: config.model,
+    });
+    setPresets(next);
+    const created = next[next.length - 1];
+    if (created) {
+      setConfig({
+        presetId: created.id,
+        name: created.name,
+        baseUrl: created.baseUrl,
+        apiKey: created.apiKey,
+        model: created.model,
+      });
+    }
+  }
+
   async function handleSavePreset() {
     const input = {
       name: config.name || config.baseUrl,
@@ -221,6 +244,7 @@ export default function App() {
         onPresetSelect={handlePresetSelect}
         onSavePreset={handleSavePreset}
         onNewPreset={handleNewPreset}
+        onDuplicatePreset={handleDuplicatePreset}
         onDeletePreset={handleDeletePreset}
       />
 

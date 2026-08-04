@@ -1,6 +1,6 @@
 // src/components/ConfigPanel.tsx
 import { useState } from 'react';
-import { Eye, EyeOff, Plus, Save } from 'lucide-react';
+import { Copy, Eye, EyeOff, Plus, Save } from 'lucide-react';
 import type { Preset } from '@/lib/presets';
 
 export interface Config {
@@ -18,6 +18,7 @@ interface Props {
   onPresetSelect: (id: string) => void;
   onSavePreset: () => void;
   onNewPreset: () => void;
+  onDuplicatePreset: () => void;
   onDeletePreset: (id: string) => void;
 }
 
@@ -28,6 +29,7 @@ export default function ConfigPanel({
   onPresetSelect,
   onSavePreset,
   onNewPreset,
+  onDuplicatePreset,
   onDeletePreset,
 }: Props) {
   const [showKey, setShowKey] = useState(false);
@@ -57,6 +59,15 @@ export default function ConfigPanel({
           title="新建预设"
         >
           <Plus className="h-3 w-3" /> 新建
+        </button>
+        <button
+          type="button"
+          onClick={onDuplicatePreset}
+          disabled={isDraft}
+          className="flex shrink-0 items-center gap-1 rounded-md border border-gray-300 bg-white px-2 py-1 text-xs text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+          title="复制当前配置为新的预设，再修改保存"
+        >
+          <Copy className="h-3 w-3" /> 拷贝
         </button>
         <button
           type="button"

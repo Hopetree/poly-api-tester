@@ -51,6 +51,21 @@ describe('messages buildRequest', () => {
     });
     expect(r.body).toMatchObject({ messages: [{ role: 'assistant', content: 'hi' }] });
   });
+
+  it('带 tools 时转为 Anthropic 格式（name/description/input_schema）', () => {
+    const r = messagesAdapter.buildRequest({
+      ...cfg,
+      tools: [
+        { type: 'function', name: 'get_weather', description: '查询天气', parameters: { type: 'object' } },
+      ],
+    });
+    const tools = (r.body as { tools: unknown[] }).tools;
+    expect(tools[0]).toMatchObject({
+      name: 'get_weather',
+      description: '查询天气',
+      input_schema: { type: 'object' },
+    });
+  });
 });
 
 describe('messages parseNonStreaming', () => {

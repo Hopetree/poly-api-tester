@@ -21,6 +21,14 @@ export const messagesAdapter: ProtocolAdapter = {
     };
     if (cfg.system) body.system = cfg.system;
     if (cfg.temperature != null) body.temperature = cfg.temperature;
+    if (cfg.tools?.length) {
+      // Anthropic Messages 工具格式：name / description / input_schema
+      body.tools = cfg.tools.map((t) => ({
+        name: t.name,
+        description: t.description,
+        input_schema: t.parameters ?? { type: 'object' },
+      }));
+    }
     if (cfg.thinking) {
       body.thinking = {
         type: 'enabled',

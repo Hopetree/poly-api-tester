@@ -12,7 +12,7 @@ describe('buildCurlCommand', () => {
     });
     expect(cmd).toContain("curl -X POST 'https://api.deepseek.com/v1/chat/completions'");
     expect(cmd).toContain("-H 'Authorization: Bearer sk-x'");
-    expect(cmd).toContain("-d '{\"model\":\"m\",\"stream\":false}'");
+    expect(cmd).toContain('-d \'{"model":"m","stream":false}\'');
   });
 
   it('流式时加 -N 禁用缓冲', () => {

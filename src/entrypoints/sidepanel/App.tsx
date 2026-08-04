@@ -6,13 +6,7 @@ import PromptForm from '@/components/PromptForm';
 import ResultViewer from '@/components/ResultViewer';
 import RawInspector from '@/components/RawInspector';
 import CompatibilityReport from '@/components/CompatibilityReport';
-import {
-  loadPresets,
-  addPreset,
-  updatePreset,
-  deletePreset,
-  type Preset,
-} from '@/lib/presets';
+import { loadPresets, addPreset, updatePreset, deletePreset, type Preset } from '@/lib/presets';
 import { getAdapter } from '@/lib/protocols';
 import { validateResponsesConfig } from '@/lib/protocols/responses';
 import { executeRequest } from '@/lib/request';

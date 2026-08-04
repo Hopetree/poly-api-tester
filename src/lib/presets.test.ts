@@ -52,15 +52,18 @@ describe('presets', () => {
     mockStorage({
       presets: [
         { id: 'default_vllm', name: 'Local vLLM', baseUrl: 'http://x', apiKey: '', model: 'm' },
-        { id: 'default_claude', name: 'Claude Official', baseUrl: 'https://x', apiKey: '', model: 'm' },
+        {
+          id: 'default_claude',
+          name: 'Claude Official',
+          baseUrl: 'https://x',
+          apiKey: '',
+          model: 'm',
+        },
         { id: 'preset_1', name: 'My Preset', baseUrl: 'http://y', apiKey: 'k', model: 'm' },
       ],
     });
     const presets = await loadPresets();
-    expect(presets.map((p) => p.id)).toEqual([
-      ...DEFAULT_PRESETS.map((p) => p.id),
-      'preset_1',
-    ]);
+    expect(presets.map((p) => p.id)).toEqual([...DEFAULT_PRESETS.map((p) => p.id), 'preset_1']);
     expect(presets.some((p) => p.id === 'default_vllm')).toBe(false);
   });
 

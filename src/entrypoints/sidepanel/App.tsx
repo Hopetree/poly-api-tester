@@ -43,6 +43,19 @@ export default function App() {
     reasoningEffort: 'medium',
     thinking: true,
     anthropicVersion: '2023-06-01',
+    // 默认带一个示例工具，方便直接验证工具调用兼容性；留空可取消
+    tools: [
+      {
+        type: 'function',
+        name: 'get_weather',
+        description: '查询指定城市的实时天气',
+        parameters: {
+          type: 'object',
+          properties: { city: { type: 'string', description: '城市名，如北京' } },
+          required: ['city'],
+        },
+      },
+    ],
   });
   const [result, setResult] = useState<NormalizedResponse | null>(null);
   const [build, setBuild] = useState<BuildResult | null>(null);

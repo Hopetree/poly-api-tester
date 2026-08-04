@@ -72,7 +72,7 @@ export default function PromptForm({
               {(cfg.messages ?? [{ role: 'user', content: '' }]).map((m, i) => (
                 <div key={i} className="flex gap-2">
                   <select
-                    className={`${inputCls} w-28 shrink-0`}
+                    className="w-28 shrink-0 rounded-md border border-gray-300 bg-white px-2 py-1 text-sm focus:border-blue-500 focus:outline-none"
                     value={m.role}
                     onChange={(e) => {
                       const next = [...(cfg.messages ?? [])];
@@ -191,7 +191,7 @@ export default function PromptForm({
             <label className="text-xs text-gray-500">
               anthropic-version
               <input
-                className={`${inputCls} w-36 font-mono`}
+                className="w-36 rounded-md border border-gray-300 bg-white px-2 py-1 text-sm font-mono focus:border-blue-500 focus:outline-none"
                 value={cfg.anthropicVersion ?? '2023-06-01'}
                 onChange={(e) => set('anthropicVersion', e.target.value)}
                 placeholder="2023-06-01"
@@ -211,7 +211,7 @@ export default function PromptForm({
               step="0.1"
               min="0"
               max="2"
-              className={`${inputCls} w-24`}
+              className="w-24 rounded-md border border-gray-300 bg-white px-2 py-1 text-sm focus:border-blue-500 focus:outline-none"
               value={cfg.temperature ?? 0.7}
               onChange={(e) => set('temperature', Number(e.target.value))}
             />

@@ -101,6 +101,17 @@ export default function App() {
   async function handleDeletePreset(id: string) {
     const next = await deletePreset(id);
     setPresets(next);
+    // 删除的正好是当前选中的预设时，回退到剩余列表的第一个
+    if (id === config.presetId && next.length) {
+      const first = next[0];
+      setConfig({
+        presetId: first.id,
+        name: first.name,
+        baseUrl: first.baseUrl,
+        apiKey: first.apiKey,
+        model: first.model,
+      });
+    }
   }
 
   async function handleSend() {

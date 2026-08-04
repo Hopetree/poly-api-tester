@@ -10,6 +10,7 @@ export interface Preset {
 }
 
 const STORAGE_KEY = 'presets';
+const HIDDEN_DEFAULTS_KEY = 'hiddenDefaultPresets';
 let idCounter = 1;
 
 function genId(): string {
@@ -33,13 +34,21 @@ export const DEFAULT_PRESETS: Preset[] = [
   },
 ];
 
+async function getHiddenDefaults(): Promise<string[]> {
+  return (await storageGet<string[]>(HIDDEN_DEFAULTS_KEY)) ?? [];
+}
+
+/**
+ * 返回当前可见的预设列表：
+ * - 内置预设（id 以 default_ 开头）始终以代码当前值为准，但用户删除过的会被隐藏
+ * - 存储中仅持久化用户自定义预设
+ */
 export async function loadPresets(): Promise<Preset[]> {
   const saved = await storageGet<Preset[]>(STORAGE_KEY);
-  if (!saved || !saved.length) return DEFAULT_PRESETS;
-  // 内置预设以代码当前值为准（id 以 default_ 开头）；仅持久化保留用户自定义预设，
-  // 避免旧版本的内置预设（如 Local vLLM / Claude）从存储里“复活”。
-  const custom = saved.filter((p) => !p.id.startsWith('default_'));
-  return [...DEFAULT_PRESETS, ...custom];
+  const hidden = await getHiddenDefaults();
+  const custom = (saved ?? []).filter((p) => !p.id.startsWith('default_'));
+  const visibleDefaults = DEFAULT_PRESETS.filter((d) => !hidden.includes(d.id));
+  return [...visibleDefaults, ...custom];
 }
 
 export async function savePresets(presets: Preset[]): Promise<void> {
@@ -54,15 +63,22 @@ export interface PresetInput {
 }
 
 export async function addPreset(input: PresetInput): Promise<Preset[]> {
-  const presets = await loadPresets();
-  const next: Preset[] = [...presets, { id: genId(), ...input }];
-  await savePresets(next);
-  return next;
+  const current = await loadPresets();
+  const custom = current.filter((p) => !p.id.startsWith('default_'));
+  await savePresets([...custom, { id: genId(), ...input }]);
+  return loadPresets();
 }
 
 export async function deletePreset(id: string): Promise<Preset[]> {
-  const presets = await loadPresets();
-  const next = presets.filter((p) => p.id !== id);
-  await savePresets(next);
-  return next;
+  if (id.startsWith('default_')) {
+    // 删除内置预设 = 持久化记录其 id 为「已隐藏」
+    const hidden = await getHiddenDefaults();
+    if (!hidden.includes(id)) {
+      await storageSet(HIDDEN_DEFAULTS_KEY, [...hidden, id]);
+    }
+    return loadPresets();
+  }
+  const saved = (await storageGet<Preset[]>(STORAGE_KEY)) ?? [];
+  await savePresets(saved.filter((p) => p.id !== id));
+  return loadPresets();
 }

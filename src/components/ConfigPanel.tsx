@@ -55,12 +55,12 @@ export default function ConfigPanel({
         >
           保存
         </button>
-        {config.presetId && !config.presetId.startsWith('default_') && (
+        {config.presetId && (
           <button
             type="button"
             onClick={() => onDeletePreset(config.presetId)}
             className="shrink-0 rounded-md px-2 py-1 text-xs text-red-600 hover:bg-red-50"
-            title="删除预设"
+            title="删除预设（内置预设将被隐藏）"
           >
             删除
           </button>

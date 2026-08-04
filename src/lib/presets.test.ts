@@ -71,6 +71,16 @@ describe('presets', () => {
     const after = await deletePreset(target.id);
     expect(after.find((p) => p.id === target.id)).toBeUndefined();
   });
+
+  it('删除内置预设后持久隐藏，且不误删其它内置预设', async () => {
+    const target = DEFAULT_PRESETS[1]; // DeepSeek Anthropic
+    const after = await deletePreset(target.id);
+    expect(after.find((p) => p.id === target.id)).toBeUndefined();
+    expect(after.find((p) => p.id === DEFAULT_PRESETS[0].id)).toBeTruthy();
+    // 持久化验证：重新加载仍隐藏
+    const reloaded = await loadPresets();
+    expect(reloaded.find((p) => p.id === target.id)).toBeUndefined();
+  });
 });
 
 describe('storage 保存/读取', () => {

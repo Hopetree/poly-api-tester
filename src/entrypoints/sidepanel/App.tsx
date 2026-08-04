@@ -10,6 +10,7 @@ import { loadPresets, addPreset, deletePreset, type Preset } from '@/lib/presets
 import { getAdapter } from '@/lib/protocols';
 import { validateResponsesConfig } from '@/lib/protocols/responses';
 import { executeRequest } from '@/lib/request';
+import { buildCurlCommand } from '@/lib/curl';
 import type {
   BuildResult,
   NormalizedResponse,
@@ -114,6 +115,18 @@ export default function App() {
     }
   }
 
+  async function handleCopyCurl(): Promise<boolean> {
+    if (!config.baseUrl.trim()) return false;
+    const buildResult = adapter.buildRequest(cfg);
+    const curl = buildCurlCommand(buildResult, { stream: cfg.stream });
+    try {
+      await navigator.clipboard.writeText(curl);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   async function handleSend() {
     if (!config.baseUrl.trim() || isStreaming) return;
     // 客户端前置校验：Responses API 要求 input 与 instructions 至少其一
@@ -194,6 +207,7 @@ export default function App() {
         onChange={setCfg}
         streaming={isStreaming}
         onSend={handleSend}
+        onCopyCurl={handleCopyCurl}
       />
 
       <ResultViewer result={result} streamingEvents={events} isStreaming={isStreaming} />

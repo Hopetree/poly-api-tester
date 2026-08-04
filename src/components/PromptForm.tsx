@@ -1,6 +1,6 @@
 // src/components/PromptForm.tsx
 import { useState } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Copy, Plus, Trash2 } from 'lucide-react';
 import type { ChatMessage, ProtocolConfig, ProtocolId } from '@/lib/types';
 
 interface Props {
@@ -9,15 +9,33 @@ interface Props {
   onChange: (cfg: ProtocolConfig) => void;
   streaming: boolean;
   onSend: () => void;
+  onCopyCurl: () => Promise<boolean>;
 }
 
 const inputCls =
   'w-full rounded-md border border-gray-300 bg-white px-2 py-1 text-sm focus:border-blue-500 focus:outline-none';
 const textareaCls = `${inputCls} min-h-[72px] resize-y font-mono`;
 
-export default function PromptForm({ protocol, cfg, onChange, streaming, onSend }: Props) {
+export default function PromptForm({
+  protocol,
+  cfg,
+  onChange,
+  streaming,
+  onSend,
+  onCopyCurl,
+}: Props) {
   const set = <K extends keyof ProtocolConfig>(key: K, value: ProtocolConfig[K]) =>
     onChange({ ...cfg, [key]: value });
+
+  const [copied, setCopied] = useState(false);
+
+  async function handleCopyCurl() {
+    const ok = await onCopyCurl();
+    if (ok) {
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    }
+  }
 
   const [toolsJson, setToolsJson] = useState(() =>
     cfg.tools?.length ? JSON.stringify(cfg.tools, null, 2) : '',
@@ -222,14 +240,30 @@ export default function PromptForm({ protocol, cfg, onChange, streaming, onSend 
         )}
       </div>
 
-      <button
-        type="button"
-        onClick={onSend}
-        disabled={streaming}
-        className="flex w-full items-center justify-center gap-2 rounded-md bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
-      >
-        {streaming ? '发送中…' : '🚀 发送测试请求'}
-      </button>
+      <div className="flex gap-2">
+        <button
+          type="button"
+          onClick={onSend}
+          disabled={streaming}
+          className="flex flex-1 items-center justify-center gap-2 rounded-md bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {streaming ? '发送中…' : '🚀 发送测试请求'}
+        </button>
+        <button
+          type="button"
+          onClick={handleCopyCurl}
+          className="flex shrink-0 items-center gap-1 rounded-md border border-gray-300 bg-white px-3 py-2 text-xs text-gray-700 hover:bg-gray-50"
+          title="复制 curl 命令到剪贴板"
+        >
+          {copied ? (
+            <span className="text-emerald-600">✓ 已复制</span>
+          ) : (
+            <>
+              <Copy className="h-3.5 w-3.5" /> curl
+            </>
+          )}
+        </button>
+      </div>
     </div>
   );
 }

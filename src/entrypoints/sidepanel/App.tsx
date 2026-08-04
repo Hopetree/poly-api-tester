@@ -84,10 +84,6 @@ export default function App() {
   }, [config]);
 
   function handlePresetSelect(id: string) {
-    if (!id) {
-      handleNewPreset();
-      return;
-    }
     const p = presets.find((x) => x.id === id);
     if (p) {
       setConfig({

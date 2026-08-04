@@ -44,7 +44,6 @@ export default function ConfigPanel({
           value={config.presetId}
           onChange={(e) => onPresetSelect(e.target.value)}
         >
-          <option value="">＋ 新建预设…</option>
           {presets.map((p) => (
             <option key={p.id} value={p.id}>
               {p.name}

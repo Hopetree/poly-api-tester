@@ -1,6 +1,13 @@
 // src/lib/presets.test.ts
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { DEFAULT_PRESETS, loadPresets, savePresets, addPreset, deletePreset } from './presets';
+import {
+  DEFAULT_PRESETS,
+  loadPresets,
+  savePresets,
+  addPreset,
+  updatePreset,
+  deletePreset,
+} from './presets';
 
 function mockStorage(initial: Record<string, unknown>) {
   const store: Record<string, unknown> = { ...initial };
@@ -80,6 +87,38 @@ describe('presets', () => {
     // 持久化验证：重新加载仍隐藏
     const reloaded = await loadPresets();
     expect(reloaded.find((p) => p.id === target.id)).toBeUndefined();
+  });
+
+  it('updatePreset 自定义预设原地更新，不新建记录', async () => {
+    const list = await addPreset({ name: 'My', baseUrl: 'http://x', apiKey: 'k', model: 'm' });
+    const target = list.find((p) => p.name === 'My')!;
+    const after = await updatePreset(target.id, {
+      name: 'My2',
+      baseUrl: 'http://y',
+      apiKey: '',
+      model: 'm2',
+    });
+    expect(after.length).toBe(list.length); // 数量不变
+    const updated = after.find((p) => p.id === target.id)!;
+    expect(updated).toMatchObject({ name: 'My2', baseUrl: 'http://y', model: 'm2' });
+  });
+
+  it('updatePreset 内置预设写 override，重载后仍生效', async () => {
+    const target = DEFAULT_PRESETS[0];
+    const after = await updatePreset(target.id, {
+      name: 'DS Custom',
+      baseUrl: 'https://ds-custom',
+      apiKey: 'sk-1',
+      model: 'deepseek-custom',
+    });
+    expect(after.length).toBe(DEFAULT_PRESETS.length); // 没有新增
+    expect(after.find((p) => p.id === target.id)).toMatchObject({
+      baseUrl: 'https://ds-custom',
+      apiKey: 'sk-1',
+    });
+    // 持久化验证
+    const reloaded = await loadPresets();
+    expect(reloaded.find((p) => p.id === target.id)?.baseUrl).toBe('https://ds-custom');
   });
 });
 

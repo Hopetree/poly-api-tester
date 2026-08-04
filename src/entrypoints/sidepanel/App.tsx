@@ -6,7 +6,13 @@ import PromptForm from '@/components/PromptForm';
 import ResultViewer from '@/components/ResultViewer';
 import RawInspector from '@/components/RawInspector';
 import CompatibilityReport from '@/components/CompatibilityReport';
-import { loadPresets, addPreset, deletePreset, type Preset } from '@/lib/presets';
+import {
+  loadPresets,
+  addPreset,
+  updatePreset,
+  deletePreset,
+  type Preset,
+} from '@/lib/presets';
 import { getAdapter } from '@/lib/protocols';
 import { validateResponsesConfig } from '@/lib/protocols/responses';
 import { executeRequest } from '@/lib/request';
@@ -78,6 +84,10 @@ export default function App() {
   }, [config]);
 
   function handlePresetSelect(id: string) {
+    if (!id) {
+      handleNewPreset();
+      return;
+    }
     const p = presets.find((x) => x.id === id);
     if (p) {
       setConfig({
@@ -90,14 +100,38 @@ export default function App() {
     }
   }
 
+  function handleNewPreset() {
+    // 进入新建草稿：清空表单，保存时创建新预设
+    setConfig({ presetId: '', name: '', baseUrl: '', apiKey: '', model: '' });
+  }
+
   async function handleSavePreset() {
-    const next = await addPreset({
+    const input = {
       name: config.name || config.baseUrl,
       baseUrl: config.baseUrl,
       apiKey: config.apiKey,
       model: config.model,
-    });
-    setPresets(next);
+    };
+    if (!config.presetId) {
+      // 新建草稿 → 创建新预设，并选中它
+      const next = await addPreset(input);
+      setPresets(next);
+      const created = next[next.length - 1];
+      if (created) {
+        setConfig({
+          presetId: created.id,
+          name: created.name,
+          baseUrl: created.baseUrl,
+          apiKey: created.apiKey,
+          model: created.model,
+        });
+      }
+    } else {
+      // 已有预设 → 原地更新
+      const next = await updatePreset(config.presetId, input);
+      setPresets(next);
+      setConfig({ presetId: config.presetId, ...input });
+    }
   }
 
   async function handleDeletePreset(id: string) {
@@ -190,6 +224,7 @@ export default function App() {
         onConfigChange={setConfig}
         onPresetSelect={handlePresetSelect}
         onSavePreset={handleSavePreset}
+        onNewPreset={handleNewPreset}
         onDeletePreset={handleDeletePreset}
       />
 

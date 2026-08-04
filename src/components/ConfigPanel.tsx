@@ -1,6 +1,6 @@
 // src/components/ConfigPanel.tsx
 import { useState } from 'react';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff, Plus, Save } from 'lucide-react';
 import type { Preset } from '@/lib/presets';
 
 export interface Config {
@@ -17,6 +17,7 @@ interface Props {
   onConfigChange: (c: Config) => void;
   onPresetSelect: (id: string) => void;
   onSavePreset: () => void;
+  onNewPreset: () => void;
   onDeletePreset: (id: string) => void;
 }
 
@@ -26,12 +27,14 @@ export default function ConfigPanel({
   onConfigChange,
   onPresetSelect,
   onSavePreset,
+  onNewPreset,
   onDeletePreset,
 }: Props) {
   const [showKey, setShowKey] = useState(false);
 
   const inputCls =
     'w-full rounded-md border border-gray-300 bg-white px-2 py-1 text-sm focus:border-blue-500 focus:outline-none';
+  const isDraft = !config.presetId;
 
   return (
     <div className="space-y-2 rounded-lg border border-gray-200 bg-white p-3">
@@ -41,6 +44,7 @@ export default function ConfigPanel({
           value={config.presetId}
           onChange={(e) => onPresetSelect(e.target.value)}
         >
+          <option value="">＋ 新建预设…</option>
           {presets.map((p) => (
             <option key={p.id} value={p.id}>
               {p.name}
@@ -49,11 +53,19 @@ export default function ConfigPanel({
         </select>
         <button
           type="button"
-          onClick={onSavePreset}
-          className="shrink-0 rounded-md bg-gray-800 px-2 py-1 text-xs text-white hover:bg-gray-700"
-          title="保存为预设"
+          onClick={onNewPreset}
+          className="flex shrink-0 items-center gap-1 rounded-md border border-gray-300 bg-white px-2 py-1 text-xs text-gray-700 hover:bg-gray-50"
+          title="新建预设"
         >
-          保存
+          <Plus className="h-3 w-3" /> 新建
+        </button>
+        <button
+          type="button"
+          onClick={onSavePreset}
+          className="flex shrink-0 items-center gap-1 rounded-md bg-gray-800 px-2 py-1 text-xs text-white hover:bg-gray-700"
+          title={isDraft ? '将当前内容保存为新预设' : '保存对当前预设的修改'}
+        >
+          <Save className="h-3 w-3" /> {isDraft ? '新增' : '保存'}
         </button>
         {config.presetId && (
           <button
@@ -65,6 +77,16 @@ export default function ConfigPanel({
             删除
           </button>
         )}
+      </div>
+
+      <div>
+        <label className="text-xs text-gray-500">Name</label>
+        <input
+          className={inputCls}
+          value={config.name}
+          placeholder="预设名称（留空则用 Base URL）"
+          onChange={(e) => onConfigChange({ ...config, name: e.target.value })}
+        />
       </div>
 
       <div>

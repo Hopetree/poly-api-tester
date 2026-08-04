@@ -4,7 +4,7 @@
 
 ## 功能
 
-- **预设配置**：内置 DeepSeek Official / Local vLLM / Claude Official 预设，可保存、切换、删除任意 API 配置（Base URL / API Key / Model）。
+- **预设配置**：内置 DeepSeek Official / DeepSeek Anthropic 两条预设；可新建、原地编辑保存、切换、删除任意 API 配置（Name / Base URL / API Key / Model）。
 - **三种协议**：单选卡片切换 Chat Completions、Responses API、Anthropic Messages API，表单随协议动态变化。
   - Chat Completions：system / messages / temperature / stream / tools (Function Calling)
   - Responses API：instructions / input / reasoning.effort / web_search / custom tool

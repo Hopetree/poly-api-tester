@@ -53,6 +53,18 @@ export default function PromptForm({
     }
   }
 
+  // tools 状态：null=空；>=0=已解析的工具数；-1=无效 JSON 或不是数组
+  const toolsCount = (() => {
+    const t = toolsJson.trim();
+    if (!t) return null;
+    try {
+      const parsed: unknown = JSON.parse(t);
+      return Array.isArray(parsed) && parsed.length > 0 ? parsed.length : -1;
+    } catch {
+      return -1;
+    }
+  })();
+
   return (
     <div className="space-y-3 rounded-lg border border-gray-200 bg-white p-3">
       {protocol === 'chat' && (
@@ -228,6 +240,13 @@ export default function PromptForm({
             onChange={handleToolsChange}
             placeholder='[{"type":"function","name":"get_weather","description":"查询天气","parameters":{"type":"object"}}]'
           />
+          {toolsCount === null ? (
+            <span className="text-gray-400">留空则请求不带 tools</span>
+          ) : toolsCount >= 0 ? (
+            <span className="text-emerald-600">✓ 已解析 {toolsCount} 个工具，将随请求发送</span>
+          ) : (
+            <span className="text-red-500">⚠️ JSON 无效或不是数组，tools 不会发送</span>
+          )}
         </label>
       )}
 
